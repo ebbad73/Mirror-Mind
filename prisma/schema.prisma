@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String            @id @default(cuid())
+  name            String?
+  email           String?           @unique
+  passwordHash    String?
+  sessions        Session[]
+  ownedWorkspaces Workspace[]       @relation("WorkspaceOwner")
+  memberships     WorkspaceMember[]
+  comments        SessionComment[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model Session {
+  id                           String            @id @default(cuid())
+  userId                       String?
+  user                         User?             @relation(fields: [userId], references: [id])
+  workspaceId                  String?
+  workspace                    Workspace?        @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  title                        String
+  mode                         String
+  originalInput                String
+  analysisJson                 String
+  citationReportJson           String?
+  citationStatus               String            @default("not_requested")
+  empathyUnlocked              Boolean           @default(false)
+  finalReportJson              String?
+  parentSessionId              String?
+  revisionNumber               Int               @default(0)
+  revisionSummaryJson          String?
+  rubricJson                   String?
+  languageProfileJson          String?
+  clarityScore                 Int
+  evidenceScore                Int
+  empathyScore                 Int
+  biasAwarenessScore           Int
+  counterargumentHandlingScore Int
+  steelmanAttempts             SteelmanAttempt[]
+  comments                     SessionComment[]
+  createdAt                    DateTime          @default(now())
+  updatedAt                    DateTime          @updatedAt
+}
+
+model Workspace {
+  id          String            @id @default(cuid())
+  name        String
+  description String?
+  type        String            @default("personal")
+  ownerId     String?
+  owner       User?             @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  members     WorkspaceMember[]
+  sessions    Session[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        String    @default("member")
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, userId])
+}
+
+model SessionComment {
+  id        String   @id @default(cuid())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model SteelmanAttempt {
+  id             String   @id @default(cuid())
+  sessionId      String
+  session        Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userText       String
+  evaluationJson String
+  passed         Boolean
+  empathyScore   Int
+  createdAt      DateTime @default(now())
+}
