@@ -1,6 +1,7 @@
 {
   "name": "mirrormind",
   "version": "0.1.0",
+  "description": "MirrorMind is an AI-powered argument reflection and debate-mapping platform for analyzing claims, evidence, counterarguments, citations, revisions, and rubric-based reasoning.",
   "private": true,
   "scripts": {
     "dev": "node --use-system-ca node_modules/next/dist/bin/next dev",
